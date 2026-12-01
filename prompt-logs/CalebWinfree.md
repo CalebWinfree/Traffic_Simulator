@@ -1,1 +1,11 @@
 ## 2026-12-01 13:36 (local time) **Prompt:** > CalebWinfree  > @c:\Users\Caleb\OneDrive\Documents\CCE 270 python\Traffic_Simulator\AGENTS.md  **Summary of response:** Initialized the local Git repository workflow and prepared to commit AGENTS.md and the required prompt log, then publish the repository publicly on GitHub.  **Files changed:** prompt-logs/CalebWinfree.md
+
+## 2026-12-01 13:50 (local time)
+**Prompt:**
+> I am commiting my changes, why are they not showing up on my gitHub
+>
+> @c:\Users\Caleb\OneDrive\Documents\CCE 270 python\Traffic_Simulator\spec.md
+
+**Summary of response:** Inspected the specification and Git state. Found that the local repository has commits but no configured GitHub remote, so commits cannot appear on GitHub until a remote is added and changes are pushed.
+
+**Files changed:** prompt-logs/CalebWinfree.md
