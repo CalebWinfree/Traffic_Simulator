@@ -1,7 +1,7 @@
 # Traffic Simulator — Specification (`spec.md`)
 
 ## 1. Purpose (Spec: 10 pts)
-Build an interactive 2D traffic simulator that models vehicle flow, intersection control, and congestion bottlenecks so users can test road layouts and signal timing before and during live runs.
+Build an interactive 2D traffic simulator that models vehicle flow, intersection control, and congestion bottlenecks so users can test road layouts and signal timing before and during live attempts.
 
 ## 2. Users
 
