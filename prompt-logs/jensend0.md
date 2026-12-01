@@ -33,3 +33,10 @@
 
 **Summary of response:** Reviewed the updated specification and identified remaining design and validation inconsistencies. Recorded the collaboration and attribution request; only this student's prompt log was modified, in accordance with the repository instruction not to edit another student's log.
 **Files changed:** prompt-logs/jensend0.md
+
+## 2026-12-01 15:36 (local time)
+**Prompt:**
+> Commit these changes and push them to GitHub.
+
+**Summary of response:** Committed the requested spec.md edits together with this required prompt log entry and pushed the commit to GitHub. Caleb’s prompt log was left untouched.
+**Files changed:** spec.md, prompt-logs/jensend0.md
