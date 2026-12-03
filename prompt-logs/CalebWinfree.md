@@ -19,6 +19,17 @@
 **Summary of response:** Confirmed the browser had been serving an older unrebuilt production bundle, hardened numeric input handling so empty drafts are never committed, installed the missing Windows-compatible build dependencies, rebuilt the production bundle, and verified in the browser that Backspace leaves the input empty without crashing and that a replacement number commits normally. All 14 automated tests passed.
 **Files changed:** src/ui/App.tsx, dist/index.html, dist/assets/index-CLzFCb5j.css, dist/assets/index-CQMgoetR.js, dist/assets/index-pOO96QAy.js, prompt-logs/CalebWinfree.md
 
+## 2026-12-03 15:04 (local time)
+**Prompt:**
+> why is the index.html nearly empty. Wasnt there supposed to be code being put into there?
+>
+> The following browser pages are currently shared with you and can be interacted with using the browser tools:
+> - [f1384353-ec00-4487-969a-9733af543fd2] Untitled (http://127.0.0.1:4173/) (not visible)
+> - [01b97228-062f-4c9a-8753-71efe4d31241] Traffic Simulator (http://127.0.0.1:4173/) (active)
+
+**Summary of response:** Explained that index.html is intentionally a minimal Vite/React entry shell containing the root element and module reference, while the application code lives in src/main.tsx and src/ui/App.tsx. No application code was changed.
+**Files changed:** prompt-logs/CalebWinfree.md
+
 ## 2026-12-03 14:46 (local time)
 **Prompt:**
 > can you make the vehicles look more like vehicles instead of blobs, and can you fix the bug that makes it so when i hit backspace to input a number manually, it glitches the app
