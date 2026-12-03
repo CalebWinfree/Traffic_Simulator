@@ -4,7 +4,7 @@ import { MPH_TO_MPS, type SimulationSnapshot } from "../sim/types";
 
 const config = {
   seed: 270,
-  roads: [{ id: "main", lengthM: 500, lanes: 2, speedLimitMps: 35 * MPH_TO_MPS }],
+  roads: [{ id: "main", start: { xM: 0, yM: 0 }, end: { xM: 500, yM: 0 }, lengthM: 500, lanes: 2, speedLimitMps: 35 * MPH_TO_MPS }],
   demand: [{ laneId: "lane-0", roadId: "main", spawnRateVph: 600, movementWeights: { through: 1 }, vehicleMix: { car: 1, bus: 0, truck: 0 } }],
   signals: [],
 };

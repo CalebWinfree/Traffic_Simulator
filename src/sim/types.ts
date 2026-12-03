@@ -1,13 +1,29 @@
 export type VehicleType = "car" | "bus" | "truck";
 export type Movement = "left" | "through" | "right";
 export type SignalColor = "green" | "yellow" | "all-red";
+export type IntersectionControl = "stop" | "yield" | "signal";
+
+export interface PointM {
+  xM: number;
+  yM: number;
+}
+
+export interface Intersection {
+  id: string;
+  position: PointM;
+  control: IntersectionControl;
+  signalId?: string;
+}
 
 export interface RoadSegment {
   id: string;
+  start: PointM;
+  end: PointM;
   lengthM: number;
   lanes: number;
   speedLimitMps: number;
-  signalId?: string;
+  startIntersectionId?: string;
+  endIntersectionId?: string;
 }
 
 export interface DemandLane {
@@ -33,6 +49,7 @@ export interface SignalPlan {
 
 export interface SimulationConfig {
   roads: RoadSegment[];
+  intersections?: Intersection[];
   demand: DemandLane[];
   signals: SignalPlan[];
   seed: number;
