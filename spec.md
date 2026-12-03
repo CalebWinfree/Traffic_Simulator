@@ -81,7 +81,8 @@ Rendering may occur independently of simulation ticks, with a target of 60 FPS.
 ## 4. Calculations
 - Car-Following & Acceleration: Every 0.1-second tick, vehicles adjust speed based on the speed limit and distance to the vehicle ahead. Safe following distance is 2 + 1.5 × speed meters (speed in m/s). Maximum braking is 4 m/s^2. Vehicles must also account for stopping distance (speed^2 / 8) when approaching stationary obstacles and begin braking early enough to prevent collisions.
 - Lane Changing & Merging: Occasionally attempt a lane change using the seeded random stream, and only change lanes when a safe gap exists ahead and behind in the target lane.
-- Flow interruptions: A small seeded fraction of cars may make one brief full stop after entering the road, then resume normal driving to create occasional realistic flow disruptions.
+- Driver behavior: Each vehicle receives a seeded cautious, balanced, or aggressive personality that changes its cruising speed, following gap, lane-change tendency, and likelihood of making a brief stop.
+- Flow interruptions: A seeded fraction of cars may make one visible full stop after entering the road, then resume normal driving to create occasional realistic flow disruptions. Vehicles approaching a stopped leader actively seek a safe adjacent lane before braking.
 - Intersection & Signal State Machine: Cycle signal phases on a deterministic timer and enforce right-of-way / stop-line rules so vehicles do not enter blocked conflict zones.
 - Blocked Intersections: Vehicles reserve intersection space before entering. Conflicting movements are prioritized by right-of-way, then arrival time, then vehicle ID. Vehicles wait if the intersection or outgoing road is blocked. Reservations are released after crossing.
 - Traffic Metrics:
