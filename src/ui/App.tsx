@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { runDiagnostics, type DiagnosticReport } from "../sim/diagnostics";
 import { TrafficSimulator } from "../sim/simulator";
+import { getSignalState } from "../sim/signals";
 import { calculateMetrics, bottleneckSegment, type SimulationMetrics } from "../sim/metrics";
 import { cloneScenario, scenarioPresets, type PresetName } from "../scenarios/presets";
 import { MPH_TO_MPS, type RoadSegment, type SimulationConfig, type SimulationSnapshot } from "../sim/types";
@@ -42,9 +43,16 @@ function drawScene(canvas: HTMLCanvasElement, config: SimulationConfig, snapshot
   if (!context) return;
   const width = canvas.clientWidth || 900;
   const height = 360;
-  const scale = Math.min(width - 100, 820) / Math.max(...config.roads.map((road) => road.end.xM), 700);
-  const offsetX = 50;
-  const centerY = height / 2;
+  const points = config.roads.flatMap((road) => [road.start, road.end]);
+  const minX = Math.min(...points.map((point) => point.xM));
+  const maxX = Math.max(...points.map((point) => point.xM));
+  const minY = Math.min(...points.map((point) => point.yM));
+  const maxY = Math.max(...points.map((point) => point.yM));
+  const worldWidth = Math.max(maxX - minX, 1);
+  const worldHeight = Math.max(maxY - minY, 1);
+  const scale = Math.min((width - 100) / worldWidth, 260 / Math.max(worldHeight, 220));
+  const offsetX = 50 + ((width - 100) - worldWidth * scale) / 2 - minX * scale;
+  const offsetY = height / 2 - ((minY + maxY) / 2) * scale;
   const pixelRatio = window.devicePixelRatio || 1;
   canvas.width = width * pixelRatio;
   canvas.height = height * pixelRatio;
@@ -54,27 +62,64 @@ function drawScene(canvas: HTMLCanvasElement, config: SimulationConfig, snapshot
   context.fillRect(0, 0, width, height);
   for (const road of config.roads) {
     const roadX = offsetX + road.start.xM * scale;
+    const roadY = offsetY + road.start.yM * scale;
+    const angle = Math.atan2(road.end.yM - road.start.yM, road.end.xM - road.start.xM);
     const roadWidth = Math.max(52, road.lanes * 28);
+    context.save();
+    context.translate(roadX, roadY);
+    context.rotate(angle);
     context.fillStyle = "#243047";
-    context.fillRect(roadX, centerY - roadWidth / 2, road.lengthM * scale, roadWidth);
+    context.fillRect(0, -roadWidth / 2, road.lengthM * scale, roadWidth);
     context.strokeStyle = "#8491a7";
     context.lineWidth = 1;
     context.setLineDash([14, 10]);
     for (let lane = 1; lane < road.lanes; lane += 1) {
-      const laneY = centerY - roadWidth / 2 + lane * (roadWidth / road.lanes);
-      context.beginPath(); context.moveTo(roadX, laneY); context.lineTo(roadX + road.lengthM * scale, laneY); context.stroke();
+      const laneY = -roadWidth / 2 + lane * (roadWidth / road.lanes);
+      context.beginPath(); context.moveTo(0, laneY); context.lineTo(road.lengthM * scale, laneY); context.stroke();
     }
     context.setLineDash([]);
     context.fillStyle = "#d7deea";
     context.font = "12px ui-sans-serif";
-    context.fillText(`${road.id} · ${formatSpeed(road.speedLimitMps, units)}`, roadX, centerY - roadWidth / 2 - 12);
+    context.fillText(`${road.id} · ${formatSpeed(road.speedLimitMps, units)}`, 0, -roadWidth / 2 - 12);
+    context.restore();
+  }
+
+  for (const intersection of config.intersections ?? []) {
+    const intersectionX = offsetX + intersection.position.xM * scale;
+    const intersectionY = offsetY + intersection.position.yM * scale;
+    context.save();
+    context.translate(intersectionX, intersectionY);
+    if (intersection.control === "roundabout") {
+      context.fillStyle = "#94a3b8";
+      context.beginPath(); context.arc(0, 0, 58 * scale, 0, Math.PI * 2); context.fill();
+      context.fillStyle = "#f8fafc";
+      context.beginPath(); context.arc(0, 0, 27 * scale, 0, Math.PI * 2); context.fill();
+      context.fillStyle = "#475569";
+      context.font = "12px ui-sans-serif";
+      context.fillText("Roundabout", -38, 78 * scale);
+    } else if (intersection.control === "signal" && intersection.signalId) {
+      const plan = config.signals.find((signal) => signal.id === intersection.signalId);
+      const state = plan ? getSignalState(plan, snapshot.timeS) : undefined;
+      const color = state?.color === "green" ? "#22c55e" : state?.color === "yellow" ? "#f59e0b" : "#ef4444";
+      context.strokeStyle = "#17233a"; context.lineWidth = 3;
+      context.beginPath(); context.moveTo(0, -30); context.lineTo(0, 0); context.stroke();
+      context.fillStyle = color; context.beginPath(); context.arc(0, -38, 8, 0, Math.PI * 2); context.fill();
+      context.strokeStyle = "#ffffff"; context.lineWidth = 2; context.stroke();
+    }
+    context.restore();
   }
   for (const vehicle of snapshot.vehicles) {
     const road = config.roads.find((candidate) => candidate.id === vehicle.roadId);
     if (!road) continue;
     const roadWidth = Math.max(52, road.lanes * 28);
-    const vehicleX = offsetX + (road.start.xM + vehicle.positionM) * scale;
-    const laneY = centerY - roadWidth / 2 + (vehicle.lane + 0.5) * (roadWidth / road.lanes);
+    const angle = Math.atan2(road.end.yM - road.start.yM, road.end.xM - road.start.xM);
+    const vehicleX = vehicle.positionM * scale;
+    const laneY = -roadWidth / 2 + (vehicle.lane + 0.5) * (roadWidth / road.lanes);
+    const roadX = offsetX + road.start.xM * scale;
+    const roadY = offsetY + road.start.yM * scale;
+    context.save();
+    context.translate(roadX, roadY);
+    context.rotate(angle);
     const bodyColor = vehicle.speedMps < 2 ? "#fb7185" : vehicle.speedMps < road.speedLimitMps * 0.7 ? "#fbbf24" : "#38bdf8";
     const vehicleWidth = Math.max(14, vehicle.lengthM * scale);
     const vehicleHeight = Math.min(18, Math.max(12, (roadWidth / road.lanes) * 0.68));
@@ -115,6 +160,7 @@ function drawScene(canvas: HTMLCanvasElement, config: SimulationConfig, snapshot
       context.arc(wheelX, bodyY, 2.2, 0, Math.PI * 2);
       context.fill();
     }
+    context.restore();
   }
   context.fillStyle = "#65748b";
   context.font = "12px ui-sans-serif";

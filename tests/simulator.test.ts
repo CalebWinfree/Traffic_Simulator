@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { TrafficSimulator } from "../src/sim/simulator";
 import { validateConfig } from "../src/sim/validation";
 import { MPH_TO_MPS } from "../src/sim/types";
+import { cloneScenario } from "../src/scenarios/presets";
 
 const config = {
   seed: 42,
@@ -91,6 +92,16 @@ describe("traffic simulator", () => {
     for (let tick = 0; tick < 40; tick += 1) simulator.step();
     const snapshot = simulator.snapshot();
     expect(snapshot.redLightViolations).toBe(0);
+    expect(snapshot.collisions).toBe(0);
+  });
+
+  it("supports the roundabout preset with safe connected movement", () => {
+    const roundabout = cloneScenario("roundabout");
+    expect(validateConfig(roundabout).valid).toBe(true);
+    const simulator = new TrafficSimulator(roundabout);
+    for (let tick = 0; tick < 600; tick += 1) simulator.step();
+    const snapshot = simulator.snapshot();
+    expect(snapshot.completedTrips).toBeGreaterThan(0);
     expect(snapshot.collisions).toBe(0);
   });
 

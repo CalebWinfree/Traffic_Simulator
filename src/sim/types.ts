@@ -1,7 +1,7 @@
 export type VehicleType = "car" | "bus" | "truck";
 export type Movement = "left" | "through" | "right";
 export type SignalColor = "green" | "yellow" | "all-red";
-export type IntersectionControl = "stop" | "yield" | "signal";
+export type IntersectionControl = "stop" | "yield" | "signal" | "roundabout";
 
 export interface PointM {
   xM: number;

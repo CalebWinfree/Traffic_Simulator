@@ -20,6 +20,18 @@
 **Summary of response:** Updated the canvas renderer to draw recognizable top-down cars, buses, and trucks with bodies, windows, and wheels. Replaced immediate numeric updates with draft-and-commit inputs so Backspace can temporarily clear a field without creating an invalid simulator configuration; source diagnostics passed, but the browser bundle and automated tests could not be rebuilt because node and npm are unavailable.
 **Files changed:** src/ui/App.tsx, prompt-logs/CalebWinfree.md
 
+## 2026-12-03 14:53 (local time)
+**Prompt:**
+> can you also make it so the traffic slows later on the road. Right now this app doesnt make sense. It just shows cars being slow immeidately, and doesnt do much else. It doesnt really feel like it shows much becasue all the cars drive fin beyond the first 4 seconds. COuld you also add a roundabout option to look at too, and even simulating at a traffic light.
+>
+> The following browser pages are currently shared with you and can be interacted with using the browser tools:
+> - [52209145-3cc8-4435-858c-f3db248d0f69] Traffic Simulator (http://127.0.0.1:4173/) (not visible)
+>
+> @c:\Users\Caleb\OneDrive\Documents\CCE 270 python\Traffic_Simulator\spec.md
+
+**Summary of response:** Extended the signalized scenario with a long approach, exit road, higher demand, timed green/yellow/all-red phases, and a visible traffic-light marker so queues form near the light later in the road. Added a validated roundabout control/preset with angled road rendering, roundabout geometry, connected movements, and a focused simulator test; source diagnostics passed, but npm/Vitest/build execution was unavailable because npm is not installed.
+**Files changed:** src/scenarios/presets.ts, src/sim/types.ts, src/ui/App.tsx, tests/simulator.test.ts, prompt-logs/CalebWinfree.md
+
 ## 2026-12-03 14:41 (local time)
 **Prompt:**
 > open the simulation
