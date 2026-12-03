@@ -147,3 +147,10 @@
 
 **Summary of response:** Checked GitHub for updates and attempted the production build using the project build script. The build could not start because Node.js and npm are not installed or available in this environment.
 **Files changed:** prompt-logs/jensend0.md
+
+## 2026-12-03 14:25 (local time)
+**Prompt:**
+> How do I get those to run
+
+**Summary of response:** Explained how to install Node.js and npm on macOS, verify them, install project dependencies, build the app, and start the development server.
+**Files changed:** prompt-logs/jensend0.md
