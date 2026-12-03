@@ -10,6 +10,16 @@
 
 **Files changed:** prompt-logs/CalebWinfree.md
 
+## 2026-12-03 14:46 (local time)
+**Prompt:**
+> can you make the vehicles look more like vehicles instead of blobs, and can you fix the bug that makes it so when i hit backspace to input a number manually, it glitches the app
+>
+> The following browser pages are currently shared with you and can be interacted with using the browser tools:
+> - [52209145-3cc8-4435-858c-f3db248d0f69] Traffic Simulator (http://127.0.0.1:4173/) (active)
+
+**Summary of response:** Updated the canvas renderer to draw recognizable top-down cars, buses, and trucks with bodies, windows, and wheels. Replaced immediate numeric updates with draft-and-commit inputs so Backspace can temporarily clear a field without creating an invalid simulator configuration; source diagnostics passed, but the browser bundle and automated tests could not be rebuilt because node and npm are unavailable.
+**Files changed:** src/ui/App.tsx, prompt-logs/CalebWinfree.md
+
 ## 2026-12-03 14:41 (local time)
 **Prompt:**
 > open the simulation

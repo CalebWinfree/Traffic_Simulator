@@ -8,6 +8,35 @@ import { MPH_TO_MPS, type RoadSegment, type SimulationConfig, type SimulationSna
 type UnitSystem = "si" | "us";
 function formatSpeed(speedMps: number, units: UnitSystem): string { return units === "us" ? `${(speedMps / MPH_TO_MPS).toFixed(0)} mph` : `${(speedMps * 3.6).toFixed(0)} km/h`; }
 
+interface NumericInputProps {
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  ariaLabel?: string;
+  onCommit: (value: number) => void;
+}
+
+function NumericInput({ value, min, max, step = 1, ariaLabel, onCommit }: NumericInputProps) {
+  const [draft, setDraft] = useState(String(value));
+
+  useEffect(() => setDraft(String(value)), [value]);
+
+  const commit = () => {
+    const parsed = Number(draft);
+    if (!Number.isFinite(parsed)) {
+      setDraft(String(value));
+      return;
+    }
+    const clamped = Math.min(max, Math.max(min, parsed));
+    const next = step === 1 ? Math.round(clamped) : clamped;
+    setDraft(String(next));
+    if (next !== value) onCommit(next);
+  };
+
+  return <input type="number" min={min} max={max} step={step} aria-label={ariaLabel} value={draft} onChange={(event) => setDraft(event.target.value)} onBlur={commit} onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }} />;
+}
+
 function drawScene(canvas: HTMLCanvasElement, config: SimulationConfig, snapshot: SimulationSnapshot, units: UnitSystem): void {
   const context = canvas.getContext("2d");
   if (!context) return;
@@ -46,8 +75,46 @@ function drawScene(canvas: HTMLCanvasElement, config: SimulationConfig, snapshot
     const roadWidth = Math.max(52, road.lanes * 28);
     const vehicleX = offsetX + (road.start.xM + vehicle.positionM) * scale;
     const laneY = centerY - roadWidth / 2 + (vehicle.lane + 0.5) * (roadWidth / road.lanes);
-    context.fillStyle = vehicle.speedMps < 2 ? "#fb7185" : vehicle.speedMps < road.speedLimitMps * 0.7 ? "#fbbf24" : "#38bdf8";
-    context.fillRect(vehicleX, laneY - 7, Math.max(8, vehicle.lengthM * scale), 14);
+    const bodyColor = vehicle.speedMps < 2 ? "#fb7185" : vehicle.speedMps < road.speedLimitMps * 0.7 ? "#fbbf24" : "#38bdf8";
+    const vehicleWidth = Math.max(14, vehicle.lengthM * scale);
+    const vehicleHeight = Math.min(18, Math.max(12, (roadWidth / road.lanes) * 0.68));
+    const bodyY = laneY - vehicleHeight / 2;
+    const radius = Math.min(4, vehicleHeight / 3);
+    context.beginPath();
+    context.moveTo(vehicleX + radius, bodyY);
+    context.lineTo(vehicleX + vehicleWidth - radius, bodyY);
+    context.arcTo(vehicleX + vehicleWidth, bodyY, vehicleX + vehicleWidth, bodyY + radius, radius);
+    context.lineTo(vehicleX + vehicleWidth, bodyY + vehicleHeight - radius);
+    context.arcTo(vehicleX + vehicleWidth, bodyY + vehicleHeight, vehicleX + vehicleWidth - radius, bodyY + vehicleHeight, radius);
+    context.lineTo(vehicleX + radius, bodyY + vehicleHeight);
+    context.arcTo(vehicleX, bodyY + vehicleHeight, vehicleX, bodyY + vehicleHeight - radius, radius);
+    context.lineTo(vehicleX, bodyY + radius);
+    context.arcTo(vehicleX, bodyY, vehicleX + radius, bodyY, radius);
+    context.closePath();
+    context.fillStyle = bodyColor;
+    context.fill();
+    context.strokeStyle = "#17233a";
+    context.lineWidth = 1;
+    context.stroke();
+
+    const cabWidth = vehicle.type === "bus" ? vehicleWidth * 0.24 : vehicle.type === "truck" ? vehicleWidth * 0.34 : vehicleWidth * 0.42;
+    context.fillStyle = "#dbeafe";
+    context.fillRect(vehicleX + vehicleWidth - cabWidth - 2, bodyY + 3, cabWidth, vehicleHeight - 6);
+    if (vehicle.type === "bus") {
+      context.fillStyle = "#eff6ff";
+      for (let windowIndex = 0; windowIndex < 3; windowIndex += 1) {
+        context.fillRect(vehicleX + 3 + windowIndex * Math.max(4, (vehicleWidth - cabWidth - 8) / 3), bodyY + 3, Math.max(3, (vehicleWidth - cabWidth - 12) / 3), vehicleHeight - 6);
+      }
+    }
+    context.fillStyle = "#17233a";
+    for (const wheelX of [vehicleX + vehicleWidth * 0.24, vehicleX + vehicleWidth * 0.76]) {
+      context.beginPath();
+      context.arc(wheelX, bodyY + vehicleHeight, 2.2, 0, Math.PI * 2);
+      context.fill();
+      context.beginPath();
+      context.arc(wheelX, bodyY, 2.2, 0, Math.PI * 2);
+      context.fill();
+    }
   }
   context.fillStyle = "#65748b";
   context.font = "12px ui-sans-serif";
@@ -105,6 +172,6 @@ export function App() {
     <header className="app-header"><div><p className="eyebrow">CCE 270 · deterministic MVP</p><h1>Traffic Simulator</h1><p className="subtitle">Explore traffic flow, queues, and signal timing in an interactive canvas.</p></div><div className={`status-pill ${running ? "is-running" : ""}`}><span className="status-dot" />{running ? "Running" : "Paused"}</div></header>
     <section className="control-bar" aria-label="Simulation controls"><div className="button-group"><button className="primary" onClick={() => setRunning((value) => !value)}>{running ? "Pause" : "Play"}</button><button onClick={step}>Step <small>0.1 s</small></button><button onClick={reset}>Reset</button></div><label>Speed<select value={speed} onChange={(event) => setSpeed(Number(event.target.value))}><option value="1">1x</option><option value="2">2x</option><option value="5">5x</option></select></label><label>Display<select value={units} onChange={(event) => setUnits(event.target.value as UnitSystem)}><option value="us">US customary</option><option value="si">SI units</option></select></label></section>
     <div className="workspace-grid"><section className="main-column"><div className="section-heading"><div><p className="eyebrow">Live view</p><h2>Network canvas</h2></div><span className="live-label">● LIVE</span></div><div className="simulation-card"><canvas ref={canvasRef} aria-label="Interactive 2D traffic simulation canvas" /><div className="legend"><span><i className="legend-swatch moving" />Free flow</span><span><i className="legend-swatch slowing" />Slowing</span><span><i className="legend-swatch stopped" />Stopped</span></div></div><div className="metrics"><article><span>Throughput</span><strong>{metrics.throughputVph.toFixed(0)} <small>vehicles/hour</small></strong></article><article><span>Average speed</span><strong>{formatSpeed(metrics.averageSpeedMps, units)}</strong></article><article><span>Average delay</span><strong>{metrics.averageDelaySPerVehicle.toFixed(1)} <small>seconds/vehicle</small></strong></article><article><span>Queue length</span><strong>{metrics.queueLengthVehicles} <small>vehicles</small></strong></article></div><div className="trend-card"><div className="section-heading"><div><p className="eyebrow">Diagnostics</p><h2>Bottleneck trend</h2></div><span className="edit-label">{bottleneck ? bottleneck.roadId : "No data"}</span></div><div className="trend-chart" aria-label="Queue length trend"><div className="trend-baseline" />{trend.length === 0 ? <p className="empty-state">Start or step the simulation to record queue and density trends.</p> : trend.map((point, index) => <span className="trend-bar" key={`${point.queueLengthVehicles}-${index}`} title={`${point.queueLengthVehicles} queued vehicles`} style={{ height: `${Math.max(4, point.queueLengthVehicles / maxQueue * 100)}%` }} />)}</div><div className="trend-summary"><span>Current density: <strong>{bottleneck?.densityVehiclesPerKmPerLane.toFixed(1) ?? "0.0"} vehicles/km/lane</strong></span><span>Safety events: <strong className={snapshot.collisions + snapshot.redLightViolations ? "danger" : "success"}>{snapshot.collisions + snapshot.redLightViolations}</strong></span></div></div></section>
-      <aside className="inspector" aria-label="Scenario inspector"><div className="section-heading"><div><p className="eyebrow">Configure</p><h2>Scenario inspector</h2></div><span className="edit-label">Editable</span></div><label className="field-label">Preset<select value={preset} onChange={(event) => selectPreset(event.target.value as PresetName)}>{Object.values(scenarioPresets).map((scenario) => <option value={scenario.name} key={scenario.name}>{scenario.label}</option>)}</select></label><p className="scenario-description">{scenarioPresets[preset].description}</p><div className="inspector-section"><h3>Road segment</h3><label className="field-label">Selected road<select value={selectedRoad?.id ?? ""} disabled><option>{selectedRoad?.id ?? "No road"}</option></select></label><div className="field-row"><label className="field-label">Lanes<input type="number" min="1" max="4" value={selectedRoad?.lanes ?? 1} onChange={(event) => updateRoad({ lanes: Number(event.target.value) })} /></label><label className="field-label">Speed ({units === "us" ? "mph" : "km/h"})<input type="number" min="10" max="75" value={units === "us" ? Math.round((selectedRoad?.speedLimitMps ?? 0) / MPH_TO_MPS) : Math.round((selectedRoad?.speedLimitMps ?? 0) * 3.6)} onChange={(event) => updateRoad({ speedLimitMps: units === "us" ? Number(event.target.value) * MPH_TO_MPS : Number(event.target.value) / 3.6 })} /></label></div><p className="hint">Road edits pause and reset the simulation.</p></div><div className="inspector-section"><h3>Traffic demand</h3><label className="field-label">Entry demand (vehicles/hour/lane)<input type="number" min="0" max="1800" value={config.demand[0]?.spawnRateVph ?? 0} onChange={(event) => updateDemand(Number(event.target.value))} /></label><p className="hint">Demand edits apply on the next simulation tick.</p></div><div className="inspector-section diagnostics-section"><div className="diagnostics-heading"><h3>Validation &amp; diagnostics</h3><span className={diagnosticReport?.passed ? "diagnostic-pass" : "diagnostic-idle"}>{diagnosticReport ? (diagnosticReport.passed ? "PASS" : "CHECK") : "READY"}</span></div><button className="diagnostic-button" onClick={runValidation}>Run scenario checks</button>{diagnosticReport && <ul className="diagnostic-list">{diagnosticReport.checks.map((check) => <li key={check.name}><span className={check.passed ? "check-icon pass" : "check-icon fail"}>{check.passed ? "✓" : "!"}</span><span><strong>{check.name}</strong><small>{check.message} · {check.simulatedTimeS.toFixed(1)} s simulated · seed {check.seed}</small>{check.firstFailedInvariant && <small className="danger">First failed invariant: {check.firstFailedInvariant}</small>}</span></li>)}</ul>}</div><div className="inspector-footer"><span>Seed <strong>{config.seed}</strong></span><span>Fixed timestep <strong>0.1 s</strong></span></div></aside></div>
+      <aside className="inspector" aria-label="Scenario inspector"><div className="section-heading"><div><p className="eyebrow">Configure</p><h2>Scenario inspector</h2></div><span className="edit-label">Editable</span></div><label className="field-label">Preset<select value={preset} onChange={(event) => selectPreset(event.target.value as PresetName)}>{Object.values(scenarioPresets).map((scenario) => <option value={scenario.name} key={scenario.name}>{scenario.label}</option>)}</select></label><p className="scenario-description">{scenarioPresets[preset].description}</p><div className="inspector-section"><h3>Road segment</h3><label className="field-label">Selected road<select value={selectedRoad?.id ?? ""} disabled><option>{selectedRoad?.id ?? "No road"}</option></select></label><div className="field-row"><label className="field-label">Lanes<NumericInput value={selectedRoad?.lanes ?? 1} min={1} max={4} ariaLabel="Lanes" onCommit={(lanes) => updateRoad({ lanes })} /></label><label className="field-label">Speed ({units === "us" ? "mph" : "km/h"})<NumericInput value={units === "us" ? Math.round((selectedRoad?.speedLimitMps ?? 0) / MPH_TO_MPS) : Math.round((selectedRoad?.speedLimitMps ?? 0) * 3.6)} min={10} max={75} ariaLabel={`Speed (${units === "us" ? "mph" : "km/h"})`} onCommit={(value) => updateRoad({ speedLimitMps: units === "us" ? value * MPH_TO_MPS : value / 3.6 })} /></label></div><p className="hint">Road edits pause and reset the simulation.</p></div><div className="inspector-section"><h3>Traffic demand</h3><label className="field-label">Entry demand (vehicles/hour/lane)<NumericInput value={config.demand[0]?.spawnRateVph ?? 0} min={0} max={1800} ariaLabel="Entry demand (vehicles/hour/lane)" onCommit={updateDemand} /></label><p className="hint">Demand edits apply on the next simulation tick.</p></div><div className="inspector-section diagnostics-section"><div className="diagnostics-heading"><h3>Validation &amp; diagnostics</h3><span className={diagnosticReport?.passed ? "diagnostic-pass" : "diagnostic-idle"}>{diagnosticReport ? (diagnosticReport.passed ? "PASS" : "CHECK") : "READY"}</span></div><button className="diagnostic-button" onClick={runValidation}>Run scenario checks</button>{diagnosticReport && <ul className="diagnostic-list">{diagnosticReport.checks.map((check) => <li key={check.name}><span className={check.passed ? "check-icon pass" : "check-icon fail"}>{check.passed ? "✓" : "!"}</span><span><strong>{check.name}</strong><small>{check.message} · {check.simulatedTimeS.toFixed(1)} s simulated · seed {check.seed}</small>{check.firstFailedInvariant && <small className="danger">First failed invariant: {check.firstFailedInvariant}</small>}</span></li>)}</ul>}</div><div className="inspector-footer"><span>Seed <strong>{config.seed}</strong></span><span>Fixed timestep <strong>0.1 s</strong></span></div></aside></div>
   </main>;
 }
