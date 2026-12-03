@@ -24,6 +24,10 @@ function NumericInput({ value, min, max, step = 1, ariaLabel, onCommit }: Numeri
   useEffect(() => setDraft(String(value)), [value]);
 
   const commit = () => {
+    if (draft.trim() === "") {
+      setDraft(String(value));
+      return;
+    }
     const parsed = Number(draft);
     if (!Number.isFinite(parsed)) {
       setDraft(String(value));
