@@ -10,6 +10,17 @@
 
 **Files changed:** prompt-logs/CalebWinfree.md
 
+## 2026-12-03 15:12 (local time)
+**Prompt:**
+> do it
+>
+> The following browser pages are currently shared with you and can be interacted with using the browser tools:
+> - [f1384353-ec00-4487-969a-9733af543fd2] Untitled (http://127.0.0.1:4173/) (not visible)
+> - [01b97228-062f-4c9a-8753-71efe4d31241] Traffic Simulator (http://127.0.0.1:4173/) (active)
+
+**Summary of response:** Converted the primary runtime to a standalone index.html containing the interface, CSS, Canvas rendering, simulation loop, traffic-light and roundabout presets, metrics, and Backspace-safe numeric controls in plain JavaScript. Updated the specification and README to identify plain HTML/CSS/JavaScript as the required platform, then verified the file opens directly without Vite or React.
+**Files changed:** index.html, spec.md, README.md, prompt-logs/CalebWinfree.md
+
 ## 2026-12-03 15:05 (local time)
 **Prompt:**
 > why is it in type script and not html, we wanted it in html

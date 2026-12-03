@@ -99,7 +99,7 @@ Rendering may occur independently of simulation ticks, with a target of 60 FPS.
 - Scenario / Preset Selector: Quick-load presets (e.g., single signalized intersection, arterial corridor, merge bottleneck) and reset/seed options.
 - Validation & Diagnostics Panel (or Dev View): Displays scenario pass/fail checks, invariant status, and step/tick inspection during testing.
 
-Platform: Desktop web browser, designed for screens at least 1024 pixels wide.
+Platform: Standalone HTML, CSS, and JavaScript application using HTML Canvas, designed for screens at least 1024 pixels wide. The simulator must open directly from index.html without a TypeScript, React, or bundler runtime.
 
 Users can select roads or intersections to adjust lane counts, speed limits, traffic demand, and signal timing. Road layout and lane-count changes require pausing and resetting the simulation. Traffic demand edits apply on the next simulation tick, while signal timing edits take effect at the next phase transition. These behaviors will be checked during UI testing.
 
@@ -160,7 +160,7 @@ The test suite must try to break the simulator, not only demonstrate successful 
 The release passes only if all normal-behavior and adversarial tests pass, there are zero collisions and red-light violations in the scripted safety scenarios, seeded runs are reproducible, reset restores the initial state, invalid inputs are rejected without crashes, and the UI controls remain responsive. A test report must identify any skipped case and explain why it could not run.
 
 ## 9. Platform, Structure, and Team Workflow (4 pts)
-Platform: Web application developed in VS Code using TypeScript, React, and HTML Canvas.
+Platform: Plain HTML/CSS/JavaScript application developed in VS Code using HTML Canvas. The primary deliverable is index.html and its embedded JavaScript/CSS; no TypeScript compilation is required to run the simulator.
 
 Suggested Folder Layout:
 
