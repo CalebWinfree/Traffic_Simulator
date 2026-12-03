@@ -161,3 +161,6 @@
 
 **Summary of response:** Clarified that the production build requires Node.js/npm, project dependency installation, and the `npm run build` command. Explained where Vite writes the built app and how to preview it locally.
 **Files changed:** prompt-logs/jensend0.md
+
+**Build follow-up:** Dependencies became available during this turn. The first production build failed because TypeScript lacked a declaration for the CSS side-effect import; added `src/assets.d.ts`, then `npm run build` completed successfully and generated `dist/`.
+**Additional files changed:** src/assets.d.ts
