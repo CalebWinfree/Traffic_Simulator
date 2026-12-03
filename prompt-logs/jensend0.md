@@ -171,3 +171,10 @@
 
 **Summary of response:** Confirmed the build fix was already committed, checked GitHub for new commits, and pushed the local commits as requested.
 **Files changed:** prompt-logs/jensend0.md
+
+## 2026-12-03 14:32 (local time)
+**Prompt:**
+> Now how to I use the app
+
+**Summary of response:** Explained how to launch the app locally and use its simulation controls, presets, scenario configuration, metrics, units selector, and diagnostics.
+**Files changed:** prompt-logs/jensend0.md
