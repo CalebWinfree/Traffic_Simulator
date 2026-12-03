@@ -21,6 +21,16 @@
 **Summary of response:** Updated the standalone HTML simulator with clearer parallel lane markings, a stop-line-aware traffic signal rule so vehicles beyond the light keep moving, and an accident counter that detects same-lane overlaps and displays the recorded count.
 **Files changed:** index.html, prompt-logs/CalebWinfree.md
 
+## 2026-12-03 15:21 (local time)
+**Prompt:**
+> the roundabout also has the cars going left. Can you make them go right. Can you also make it show them getting off to the right, going through, or going all the way around to and then taking the left exit lane.
+>
+> The following browser pages are currently shared with you and can be interacted with using the browser tools:
+> - [80c30c13-4236-4203-8c4f-74e956ce61b3] Traffic Simulator (file:///C:/Users/Caleb/OneDrive/Documents/CCE%20270%20python/Traffic_Simulator/index.html) (active)
+
+**Summary of response:** Updated roundabout circulation to move rightward around the circle and assigned vehicles to right-exit, through, or left-exit routes. Added visible arms and labels for all three exits and updated the roundabout description.
+**Files changed:** index.html, prompt-logs/CalebWinfree.md
+
 ## 2026-12-03 15:12 (local time)
 **Prompt:**
 > do it
