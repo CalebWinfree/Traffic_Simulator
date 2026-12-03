@@ -22,7 +22,7 @@ The MVP will prioritize accurate, understandable traffic behvaior over comoplex 
 - Developer / Contributor: Extends simulation rules, road network editing, or metrics views in a modular codebase.
 
 ## 3. Inputs
-- Road Network Configuration: Users can configure road segments and their connections, lane counts (1-4 lanes per direction), speed limits (10-75mph (include the option to switch between mph and km/h)), segment lengths (50-2000 meters (include the option to switch between meters/kilometers and feet/miles)), intersections (stop signs, yield, or traffic signals), permitted turning movements, and lane merge locations.
+- Road Network Configuration: Users can configure road segments and their connections, lane counts (1-8 lanes per direction), speed limits (10-100mph (include the option to switch between mph and km/h)), segment lengths (50-2000 meters (include the option to switch between meters/kilometers and feet/miles)), intersections (stop signs, yield, or traffic signals), permitted turning movements, and lane merge locations.
     - Each road segment must have a unique ID, valid geometry, positive length, and at least one lane
     - Make the system rejet invalid configurations, including disconnected required routes, negative lengths, unsupported lane counts, and invalid signal durations.
     - Roads use straight segments connected at defined endpoints. Intersections connect incoming and outgoing lanes through permitted left, right, or straight movements.
@@ -147,7 +147,7 @@ The default automated timestep is 0.1 simulated seconds. Long-running scenarios 
 
 The test suite must try to break the simulator, not only demonstrate successful scenarios:
 
-- Submit duplicate road IDs, missing road IDs, disconnected required routes, zero or negative lengths, fractional lane counts, lane counts outside 1–4 lanes, and speed limits outside 10–75 miles/hour. Each input must be rejected with a useful error and must not mutate the current valid simulation.
+- Submit duplicate road IDs, missing road IDs, disconnected required routes, zero or negative lengths, fractional lane counts, lane counts outside 1–8 lanes, and speed limits outside 10–100 miles/hour. Each input must be rejected with a useful error and must not mutate the current valid simulation.
 - Submit negative demand, demand above 1800 vehicles/hour/lane, vehicle mixes that do not total 100%, negative movement weights, all-zero movement weights, unknown road references, and routes with no valid outgoing movement. Each must be rejected without spawning a partial vehicle.
 - Submit green phases outside 5–120 seconds, yellow phases outside 2–6 seconds, all-red phases outside 0–5 seconds, empty phase lists, duplicate movements, conflicting green movements, invalid offsets, and non-finite values. Each must be rejected without crashing or entering an invalid signal state.
 - Use seeds at the smallest and largest supported integer values, seed zero, repeated seeds, and malformed seed input. Valid seeds must replay correctly and malformed input must be rejected.
