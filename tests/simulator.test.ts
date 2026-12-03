@@ -53,7 +53,7 @@ describe("traffic simulator", () => {
     const simulator = new TrafficSimulator({ ...config, demand: [{ ...config.demand[0], spawnRateVph: 0 }] });
     simulator.step();
     simulator.reset();
-    expect(simulator.snapshot()).toEqual({ timeS: 0, vehicles: [], completedTrips: 0, collisions: 0, redLightViolations: 0 });
+    expect(simulator.snapshot()).toEqual({ timeS: 0, vehicles: [], completedTrips: 0, totalDelayS: 0, collisions: 0, redLightViolations: 0 });
   });
 
   it("advances connected routes without changing the fixed timestep", () => {
