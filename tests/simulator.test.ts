@@ -55,4 +55,52 @@ describe("traffic simulator", () => {
     simulator.reset();
     expect(simulator.snapshot()).toEqual({ timeS: 0, vehicles: [], completedTrips: 0, collisions: 0, redLightViolations: 0 });
   });
+
+  it("advances connected routes without changing the fixed timestep", () => {
+    const routeConfig = {
+      seed: 7,
+      roads: [
+        { id: "approach", start: { xM: 0, yM: 0 }, end: { xM: 100, yM: 0 }, lengthM: 100, lanes: 1, speedLimitMps: 15 },
+        { id: "exit", start: { xM: 100, yM: 0 }, end: { xM: 200, yM: 0 }, lengthM: 100, lanes: 1, speedLimitMps: 15 },
+      ],
+      intersections: [{ id: "junction", position: { xM: 100, yM: 0 }, control: "stop" as const }],
+      connections: [{ fromRoadId: "approach", toRoadId: "exit", intersectionId: "junction", movement: "through" as const }],
+      demand: [{ laneId: "lane-0", roadId: "approach", spawnRateVph: 1800, movementWeights: { through: 1 }, vehicleMix: { car: 1, bus: 0, truck: 0 } }],
+      signals: [],
+    };
+    const simulator = new TrafficSimulator(routeConfig);
+    for (let tick = 0; tick < 600; tick += 1) simulator.step();
+    const snapshot = simulator.snapshot();
+    expect(snapshot.timeS).toBeCloseTo(60, 10);
+    expect(snapshot.completedTrips).toBeGreaterThan(0);
+    expect(snapshot.collisions).toBe(0);
+  });
+
+  it("holds vehicles at a red signal until a permitted phase", () => {
+    const signalConfig = {
+      ...config,
+      roads: [{ ...config.roads[0], endIntersectionId: "signal-junction" }],
+      intersections: [{ id: "signal-junction", position: { xM: 200, yM: 0 }, control: "signal" as const, signalId: "signal" }],
+      signals: [{ id: "signal", phases: [
+        { name: "clearance", color: "all-red" as const, durationS: 5, permittedMovements: [] },
+        { name: "through", color: "green" as const, durationS: 5, permittedMovements: ["through" as const] },
+      ] }],
+      demand: [{ ...config.demand[0], spawnRateVph: 1800 }],
+    };
+    const simulator = new TrafficSimulator(signalConfig);
+    for (let tick = 0; tick < 40; tick += 1) simulator.step();
+    const snapshot = simulator.snapshot();
+    expect(snapshot.redLightViolations).toBe(0);
+    expect(snapshot.collisions).toBe(0);
+  });
+
+  it("reset rewinds the deterministic random stream", () => {
+    const simulator = new TrafficSimulator({ ...config, demand: [{ ...config.demand[0], spawnRateVph: 1800 }] });
+    for (let tick = 0; tick < 100; tick += 1) simulator.step();
+    simulator.reset();
+    const replay = simulator.snapshot();
+    const fresh = new TrafficSimulator({ ...config, demand: [{ ...config.demand[0], spawnRateVph: 1800 }] });
+    expect(replay).toEqual(fresh.snapshot());
+    for (let tick = 0; tick < 100; tick += 1) expect(simulator.step()).toEqual(fresh.step());
+  });
 });

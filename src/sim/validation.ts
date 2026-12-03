@@ -1,4 +1,4 @@
-import type { DemandLane, Intersection, Movement, RoadSegment, SignalPlan, SimulationConfig, VehicleType } from "./types";
+import type { DemandLane, Intersection, Movement, RoadConnection, RoadSegment, SignalPlan, SimulationConfig, VehicleType } from "./types";
 
 export interface ValidationResult {
   valid: boolean;
@@ -47,6 +47,7 @@ function validateIntersection(intersection: Intersection, intersectionIds: Set<s
 function validateDemand(lane: DemandLane, roadIds: Set<string>, errors: string[]): void {
   if (!lane.laneId.trim()) errors.push("Demand lane IDs must not be empty.");
   if (!roadIds.has(lane.roadId)) errors.push(`Demand lane ${lane.laneId} references an unknown road.`);
+  if (lane.laneIndex !== undefined && (!Number.isInteger(lane.laneIndex) || lane.laneIndex < 0)) errors.push(`Demand lane ${lane.laneId} must use a non-negative integer lane index.`);
   if (!isFiniteNumber(lane.spawnRateVph) || lane.spawnRateVph < 0 || lane.spawnRateVph > 1800) {
     errors.push(`Demand lane ${lane.laneId} must be between 0 and 1800 vehicles/hour/lane.`);
   }
@@ -59,6 +60,13 @@ function validateDemand(lane: DemandLane, roadIds: Set<string>, errors: string[]
   if (mixValues.some((value) => !isFiniteNumber(value) || value < 0)) errors.push(`Vehicle mix for ${lane.laneId} must contain non-negative finite proportions.`);
   const mixTotal = mixValues.reduce((total, value) => total + value, 0);
   if (Math.abs(mixTotal - 1) > 1e-9) errors.push(`Vehicle mix for ${lane.laneId} must total 1.0.`);
+}
+
+function validateConnection(connection: RoadConnection, roadIds: Set<string>, intersectionIds: Set<string>, errors: string[]): void {
+  if (!roadIds.has(connection.fromRoadId)) errors.push(`Connection references unknown incoming road ${connection.fromRoadId}.`);
+  if (!roadIds.has(connection.toRoadId)) errors.push(`Connection references unknown outgoing road ${connection.toRoadId}.`);
+  if (!intersectionIds.has(connection.intersectionId)) errors.push(`Connection references unknown intersection ${connection.intersectionId}.`);
+  if (!movements.includes(connection.movement)) errors.push(`Connection ${connection.fromRoadId}->${connection.toRoadId} has an invalid movement.`);
 }
 
 function validateSignal(signal: SignalPlan, errors: string[]): void {
@@ -88,6 +96,13 @@ export function validateConfig(config: SimulationConfig): ValidationResult {
   const intersectionIds = new Set<string>();
   for (const intersection of config.intersections ?? []) validateIntersection(intersection, intersectionIds, signalIds, errors);
   for (const road of config.roads) validateRoad(road, roadIds, intersectionIds, errors);
+  const connectionKeys = new Set<string>();
+  for (const connection of config.connections ?? []) {
+    const key = `${connection.fromRoadId}|${connection.intersectionId}|${connection.movement}`;
+    if (connectionKeys.has(key)) errors.push(`Connection ${key} must be unique.`);
+    connectionKeys.add(key);
+    validateConnection(connection, roadIds, intersectionIds, errors);
+  }
   for (const lane of config.demand) validateDemand(lane, roadIds, errors);
   for (const signal of config.signals) validateSignal(signal, errors);
   if (!Number.isSafeInteger(config.seed)) errors.push("The random seed must be a safe integer.");

@@ -24,11 +24,20 @@ export interface RoadSegment {
   speedLimitMps: number;
   startIntersectionId?: string;
   endIntersectionId?: string;
+  signalId?: string;
+}
+
+export interface RoadConnection {
+  fromRoadId: string;
+  toRoadId: string;
+  intersectionId: string;
+  movement: Movement;
 }
 
 export interface DemandLane {
   laneId: string;
   roadId: string;
+  laneIndex?: number;
   spawnRateVph: number;
   movementWeights: Partial<Record<Movement, number>>;
   vehicleMix: Record<VehicleType, number>;
@@ -50,6 +59,7 @@ export interface SignalPlan {
 export interface SimulationConfig {
   roads: RoadSegment[];
   intersections?: Intersection[];
+  connections?: RoadConnection[];
   demand: DemandLane[];
   signals: SignalPlan[];
   seed: number;
@@ -66,6 +76,8 @@ export interface Vehicle {
   speedMps: number;
   movement: Movement;
   enteredAtS: number;
+  route: string[];
+  routeIndex: number;
 }
 
 export interface SimulationSnapshot {

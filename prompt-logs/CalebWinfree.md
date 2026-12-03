@@ -73,3 +73,12 @@
 
 **Summary of response:** Completed only Stage 1 by strengthening the TypeScript project foundation with explicit road geometry and intersection data models, robust configuration validation, and focused validation tests. Stage 2 simulation behavior and later UI/metrics stages were not expanded.
 **Files changed:** src/sim/types.ts, src/sim/validation.ts, src/ui/App.tsx, tests/simulator.test.ts, prompt-logs/CalebWinfree.md
+
+## 2026-12-03 13:50 (local time)
+**Prompt:**
+> now do step 2. ONly do step 2. \
+>
+> @c:\Users\Caleb\OneDrive\Documents\CCE 270 python\Traffic_Simulator\prompt-logs\jensend0.md
+
+**Summary of response:** Implemented only Stage 2 engine behavior: deterministic fixed-step simulation, seeded spawning and reset, connected-road routing, safe lane changes, signal/stop/yield gating, intersection reservations, car following, and blocked-exit spillback tests. Stage 3 UI work was not changed.
+**Files changed:** src/sim/simulator.ts, src/sim/types.ts, src/sim/validation.ts, tests/simulator.test.ts, prompt-logs/CalebWinfree.md
