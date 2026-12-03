@@ -178,3 +178,10 @@
 
 **Summary of response:** Explained how to launch the app locally and use its simulation controls, presets, scenario configuration, metrics, units selector, and diagnostics.
 **Files changed:** prompt-logs/jensend0.md
+
+## 2026-12-03 14:36 (local time)
+**Prompt:**
+> How do I open the app?
+
+**Summary of response:** Tried to start Vite locally, but the execution sandbox denied opening a listening socket. Provided the terminal commands and local URL for opening the app on the user's machine.
+**Files changed:** prompt-logs/jensend0.md
