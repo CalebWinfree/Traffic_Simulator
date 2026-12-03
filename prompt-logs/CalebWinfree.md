@@ -46,3 +46,12 @@
 
 **Summary of response:** Implemented a TypeScript/Vite/React simulator foundation with typed configuration validation, deterministic seeded arrivals, fixed-step vehicle updates, signal state handling, safety metrics, a canvas UI, and automated replay/reset/configuration tests. Runtime validation could not run because Node.js and npm are not installed in the environment.
 **Files changed:** package.json, tsconfig.json, vite.config.ts, index.html, src/, tests/, prompt-logs/CalebWinfree.md
+
+## 2026-12-03 13:17 (local time)
+**Prompt:**
+> Read spec.md. Don't write any code. Add a Validation plan section that lists how we will check that the app does what the spec says: what to test, what should happen, and how we will know it worked. Include tests that try to break it.
+>
+> @c:\Users\Caleb\OneDrive\Documents\CCE 270 python\Traffic_Simulator\tsconfig.json
+
+**Summary of response:** Expanded spec.md's Validation Plan with named fixtures, normal-behavior tests, expected outcomes, evidence requirements, deterministic replay and UI checks, invalid-input cases, stress tests, and adversarial fuzz-style tests. No code was changed.
+**Files changed:** spec.md, prompt-logs/CalebWinfree.md

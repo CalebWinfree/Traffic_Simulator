@@ -109,34 +109,55 @@ Users can select roads or intersections to adjust lane counts, speed limits, tra
 - Multi-user cloud accounts, collaborative editing, or backend databases.
 
 ## 8. Validation Plan (10 pts)
-What will be Tested?:
-1. Zero-demand and free-flow baseline
-2. Red-light and right-of-way compliance
-3. Congestion and queue response
-4. Determinism and reset behavior
-5. UI controls and responsiveness
-6. Invalid inputs
-7. Blocked intersections and stopping distance
 
-Expected Result for Corresponding Test:
-1. Zero-demand runs maintain zero vehicles for 300 simulated seconds. On an unobstructed road, vehicles reach at least 95% of the speed limit within 30 seconds, measured every 0.1 seconds.
-2. Over a 600-second intersection test, there must be zero collisions, red-light violations, or conflicting intersection entries.
-3. Increasing demand beyond capacity increases queues and delays.
-4. Two 600-second runs with identical inputs and seeds must produce exactly matching simulation snapshots. Reset restores the initial state.
-5. Play, pause, step, speed, and reset work correctly without freezing.
-6. Invalid road settings, signal timings, and routes are rejected without crashing.
-7. At the maximum speed limit (75 mph), vehicles must stop safely before a stationary obstacle without collisions. Blocked intersections must prevent conflicting entries and allow traffic to resume when space becomes available.
+### Test method
 
-How We Will Check Corresponding Result:
-1. Automated vehicle count and speed tests.
-2. Scripted intersection tests checking stop lines and collisions.
-3. Compare normal and high-demand simulations over 10 simulated minutes.
-4. Compare two seeded runs and test reset behavior.
-5. Manual browser tests and automated UI tests.
-6. Automated input validation tests.
-7. Run automated maximum-speed braking and blocked-intersection scenarios for 600 simulated seconds, checking stopping distance, zero overlaps, and traffic recovery.
+Every automated simulation test uses a named fixture containing the road layout, lane count, speed limit, demand, signal plan, vehicle mix, random seed, timestep, and duration. Tests record the final snapshot and the time-series values needed for the assertion. Unless a test explicitly allows a tolerance, all deterministic values must match exactly. Any failure must include the fixture name, seed, simulated time, vehicle IDs, and the first failed invariant.
 
-Success Criteria: No vehicle collisions or red-light violations in test scenarios, repeatable simulation results, and functioning UI controls
+The default automated timestep is 0.1 simulated seconds. Long-running scenarios use 600 simulated seconds, and the zero-demand scenario uses 300 simulated seconds. Tests report physical quantities with their units: distance in meters or feet, speed in meters/second or miles/hour, time in seconds, demand in vehicles/hour/lane, flow in vehicles/hour, density in vehicles/mile/lane, and delay in seconds/vehicle.
+
+### Normal behavior tests
+
+| Test | What is tested | Expected result | Evidence of success |
+| --- | --- | --- | --- |
+| Zero demand | Run an unobstructed road with zero vehicles/hour/lane for 300 simulated seconds. | Vehicle count remains zero, no queues form, and no safety invariant fails. | Automated assertion over every recorded timestep. |
+| Free flow | Run an unobstructed road with a valid demand and no control device. | Every vehicle reaches at least 95% of the posted speed limit within 30 simulated seconds unless it is blocked by another vehicle. | Speed trace and vehicle travel-time report. |
+| Arrival generation | Run a fixed seed long enough to observe arrivals on several independent entry lanes. | The same seed produces the same arrivals and vehicle attributes. Across repeated seeds, the measured mean approaches the configured Poisson mean within a documented statistical tolerance. | Seeded event log and aggregate arrival report. |
+| Routing | Configure permitted left, right, and through movements with unavailable turns removed. | Invalid movements never occur, remaining probabilities normalize to 1.0, and every vehicle follows a connected route. | Route audit for every spawned and completed vehicle. |
+| Signal timing | Run a signal with green, yellow, and all-red phases, including an offset. | Cycle length equals the sum of phase durations; phase changes occur at the configured simulated times; only permitted movements enter on green. | Signal state trace and stop-line event log. |
+| Right-of-way | Run stop-sign, yield, and signal-controlled intersections with conflicting arrivals. | Vehicles obey right-of-way, enter only when the conflict zone is available, and do not starve indefinitely when demand is present. | Entry reservation trace, waiting-time limits, and conflict checks. |
+| Congestion response | Compare a demand below capacity with demand above capacity on the same road. | Higher demand produces non-decreasing queue length and delay, while completed flow does not exceed the road capacity. | Paired queue, delay, density, and throughput reports. |
+| Blocked exit | Hold an outgoing lane full while vehicles approach an intersection, then clear it. | Vehicles stop before the intersection, no conflicting entry occurs, and queued vehicles resume after the exit becomes available. | Stop-line positions, reservation states, and recovery trace. |
+| Car following | Place vehicles at different gaps and speeds on one lane. | Vehicles maintain the specified safe following distance, never overlap, and decelerate within the maximum braking limit. | Per-timestep gap, acceleration, and collision assertions. |
+| Stopping distance | Start a vehicle at 75 miles/hour approaching a stationary obstacle. | The vehicle stops before the obstacle with zero overlap and no braking-rate violation. | Minimum obstacle gap and acceleration trace. |
+
+### Determinism, controls, and presentation tests
+
+- Run the same 600-second fixture twice with the same seed. The complete snapshots, event order, vehicle IDs, and metric time series must match exactly.
+- Run the same fixture with a different seed. At least one stochastic event must differ while all safety invariants still pass.
+- Run, pause, and resume. Simulated time must stop while paused and continue from the same state after resuming.
+- Step once while paused. Simulated time must advance exactly 0.1 seconds and exactly one physics update must occur.
+- Run at 1x, 2x, and 5x playback speed. The final state after the same simulated duration must match; only wall-clock completion time may differ.
+- Reset after a partial run. The state, clock, vehicle IDs, queues, metrics, and random stream must equal a fresh simulator created from the same configuration and seed.
+- Change traffic demand while running. The change must apply on the next simulation tick. Change signal timing while a phase is active. The new timing must apply at the next phase transition.
+- Switch between SI and US customary display units. Displayed values must convert correctly, while internal snapshots and vehicle trajectories remain unchanged.
+- Exercise the browser controls at a viewport at least 1024 pixels wide and at a narrow mobile-sized viewport. Controls must remain usable, the canvas must render, and the browser must not report uncaught errors.
+
+### Invalid-input and adversarial tests
+
+The test suite must try to break the simulator, not only demonstrate successful scenarios:
+
+- Submit duplicate road IDs, missing road IDs, disconnected required routes, zero or negative lengths, fractional lane counts, lane counts outside 1–4 lanes, and speed limits outside 10–75 miles/hour. Each input must be rejected with a useful error and must not mutate the current valid simulation.
+- Submit negative demand, demand above 1800 vehicles/hour/lane, vehicle mixes that do not total 100%, negative movement weights, all-zero movement weights, unknown road references, and routes with no valid outgoing movement. Each must be rejected without spawning a partial vehicle.
+- Submit green phases outside 5–120 seconds, yellow phases outside 2–6 seconds, all-red phases outside 0–5 seconds, empty phase lists, duplicate movements, conflicting green movements, invalid offsets, and non-finite values. Each must be rejected without crashing or entering an invalid signal state.
+- Use seeds at the smallest and largest supported integer values, seed zero, repeated seeds, and malformed seed input. Valid seeds must replay correctly and malformed input must be rejected.
+- Use maximum demand on every entry lane, maximum vehicle lengths, a full queue, a blocked intersection, simultaneous conflicting arrivals, and a road shorter than one vehicle length. The simulator must remain responsive, preserve FIFO order, avoid overlaps, and either reject impossible configurations or report a bounded queue condition.
+- Interrupt play/pause rapidly, click step during rendering, change speed repeatedly, reset during congestion, and edit configuration at a phase boundary. The UI must not create duplicate timers, skip a reset, advance while paused, or throw an uncaught exception.
+- Fuzz valid and invalid JSON configurations, including missing fields, extra fields, `NaN`, infinities, extremely large values, and unexpected strings. The validator must fail safely and the application must remain usable.
+
+### Success criteria
+
+The release passes only if all normal-behavior and adversarial tests pass, there are zero collisions and red-light violations in the scripted safety scenarios, seeded runs are reproducible, reset restores the initial state, invalid inputs are rejected without crashes, and the UI controls remain responsive. A test report must identify any skipped case and explain why it could not run.
 
 ## 9. Platform, Structure, and Team Workflow (4 pts)
 Platform: Web application developed in VS Code using TypeScript, React, and HTML Canvas.
