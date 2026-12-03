@@ -40,7 +40,7 @@ Users can configure vehicle spawn rates per entry lane (0–1800 vehicles/hour/l
 
         All random decisions use a seeded pseudo-random number generator.
 - Signal & Control Parameters: 
-Users can configure phase durations (green: 5–120 seconds, yellow: 2–6 seconds, all-red clearance: 0–5 seconds), phase order, signal offsets, and stop-sign or yield-controlled intersections. Cycle length is calculated automatically from the phase durations.
+Users can configure phase durations (green: 5–120 seconds, yellow: 2–6 seconds, all-red clearance: 0–7 seconds), phase order, signal offsets, and stop-sign or yield-controlled intersections. The standalone traffic-light preset uses a 12-second green phase, a 3-second yellow phase, and a 7-second red phase. Cycle length is calculated automatically from the phase durations.
 
 Signal cycle length is calculated as the sum of all phase durations, including yellow and all-red intervals.
 
@@ -151,7 +151,7 @@ The test suite must try to break the simulator, not only demonstrate successful 
 
 - Submit duplicate road IDs, missing road IDs, disconnected required routes, zero or negative lengths, fractional lane counts, lane counts outside 1–8 lanes, and speed limits outside 10–100 miles/hour. Each input must be rejected with a useful error and must not mutate the current valid simulation.
 - Submit negative demand, demand above 1800 vehicles/hour/lane, vehicle mixes that do not total 100%, negative movement weights, all-zero movement weights, unknown road references, and routes with no valid outgoing movement. Each must be rejected without spawning a partial vehicle.
-- Submit green phases outside 5–120 seconds, yellow phases outside 2–6 seconds, all-red phases outside 0–5 seconds, empty phase lists, duplicate movements, conflicting green movements, invalid offsets, and non-finite values. Each must be rejected without crashing or entering an invalid signal state.
+- Submit green phases outside 5–120 seconds, yellow phases outside 2–6 seconds, all-red phases outside 0–7 seconds, empty phase lists, duplicate movements, conflicting green movements, invalid offsets, and non-finite values. Each must be rejected without crashing or entering an invalid signal state.
 - Use seeds at the smallest and largest supported integer values, seed zero, repeated seeds, and malformed seed input. Valid seeds must replay correctly and malformed input must be rejected.
 - Use maximum demand on every entry lane, maximum vehicle lengths, a full queue, a blocked intersection, simultaneous conflicting arrivals, and a road shorter than one vehicle length. The simulator must remain responsive, preserve FIFO order, avoid overlaps, and either reject impossible configurations or report a bounded queue condition.
 - Interrupt play/pause rapidly, click step during rendering, change speed repeatedly, reset during congestion, and edit configuration at a phase boundary. The UI must not create duplicate timers, skip a reset, advance while paused, or throw an uncaught exception.
