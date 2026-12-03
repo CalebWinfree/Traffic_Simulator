@@ -10,6 +10,17 @@
 
 **Files changed:** prompt-logs/CalebWinfree.md
 
+## 2026-12-03 15:05 (local time)
+**Prompt:**
+> why is it in type script and not html, we wanted it in html
+>
+> The following browser pages are currently shared with you and can be interacted with using the browser tools:
+> - [f1384353-ec00-4487-969a-9733af543fd2] Untitled (http://127.0.0.1:4173/) (not visible)
+> - [01b97228-062f-4c9a-8753-71efe4d31241] Traffic Simulator (http://127.0.0.1:4173/) (active)
+
+**Summary of response:** Explained that TypeScript/React was used because the current specification explicitly requires TypeScript, React, and HTML Canvas, while index.html is only the entry shell. No application code was changed.
+**Files changed:** prompt-logs/CalebWinfree.md
+
 ## 2026-12-03 15:01 (local time)
 **Prompt:**
 > you still didnt fix the backspace issue
