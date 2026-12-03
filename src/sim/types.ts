@@ -1,0 +1,69 @@
+export type VehicleType = "car" | "bus" | "truck";
+export type Movement = "left" | "through" | "right";
+export type SignalColor = "green" | "yellow" | "all-red";
+
+export interface RoadSegment {
+  id: string;
+  lengthM: number;
+  lanes: number;
+  speedLimitMps: number;
+  signalId?: string;
+}
+
+export interface DemandLane {
+  laneId: string;
+  roadId: string;
+  spawnRateVph: number;
+  movementWeights: Partial<Record<Movement, number>>;
+  vehicleMix: Record<VehicleType, number>;
+}
+
+export interface SignalPhase {
+  name: string;
+  color: SignalColor;
+  durationS: number;
+  permittedMovements: Movement[];
+}
+
+export interface SignalPlan {
+  id: string;
+  phases: SignalPhase[];
+  offsetS?: number;
+}
+
+export interface SimulationConfig {
+  roads: RoadSegment[];
+  demand: DemandLane[];
+  signals: SignalPlan[];
+  seed: number;
+  dtS?: number;
+}
+
+export interface Vehicle {
+  id: number;
+  type: VehicleType;
+  lengthM: number;
+  roadId: string;
+  lane: number;
+  positionM: number;
+  speedMps: number;
+  movement: Movement;
+  enteredAtS: number;
+}
+
+export interface SimulationSnapshot {
+  timeS: number;
+  vehicles: Vehicle[];
+  completedTrips: number;
+  collisions: number;
+  redLightViolations: number;
+}
+
+export const VEHICLE_LENGTH_M: Record<VehicleType, number> = {
+  car: 4.5,
+  bus: 12,
+  truck: 10,
+};
+
+export const MPH_TO_MPS = 0.44704;
+export const MPS_TO_MPH = 1 / MPH_TO_MPS;
