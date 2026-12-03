@@ -154,3 +154,10 @@
 
 **Summary of response:** Explained how to install Node.js and npm on macOS, verify them, install project dependencies, build the app, and start the development server.
 **Files changed:** prompt-logs/jensend0.md
+
+## 2026-12-03 14:26 (local time)
+**Prompt:**
+> How do we get this app to be built?
+
+**Summary of response:** Clarified that the production build requires Node.js/npm, project dependency installation, and the `npm run build` command. Explained where Vite writes the built app and how to preview it locally.
+**Files changed:** prompt-logs/jensend0.md
