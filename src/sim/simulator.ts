@@ -26,6 +26,7 @@ export class TrafficSimulator {
   private timeS = 0;
   private nextVehicleId = 1;
   private completedTrips = 0;
+  private totalDelayS = 0;
   private collisions = 0;
   private redLightViolations = 0;
 
@@ -52,6 +53,7 @@ export class TrafficSimulator {
     this.timeS = 0;
     this.nextVehicleId = 1;
     this.completedTrips = 0;
+    this.totalDelayS = 0;
     this.collisions = 0;
     this.redLightViolations = 0;
     this.reservations.clear();
@@ -64,6 +66,7 @@ export class TrafficSimulator {
       timeS: this.timeS,
       vehicles: this.vehicles.map((vehicle) => ({ ...vehicle, route: [...vehicle.route] })),
       completedTrips: this.completedTrips,
+      totalDelayS: this.totalDelayS,
       collisions: this.collisions,
       redLightViolations: this.redLightViolations,
     };
@@ -207,6 +210,11 @@ export class TrafficSimulator {
     }
     if (intersection) this.reservations.delete(intersection.id);
     this.completedTrips += 1;
+    const expectedTravelTimeS = vehicle.route.reduce((total, routeRoadId) => {
+      const routeRoad = this.roads.get(routeRoadId);
+      return routeRoad ? total + routeRoad.lengthM / routeRoad.speedLimitMps : total;
+    }, 0);
+    this.totalDelayS += Math.max(0, this.timeS - vehicle.enteredAtS - expectedTravelTimeS);
     this.vehicles = this.vehicles.filter((candidate) => candidate.id !== vehicle.id);
   }
 

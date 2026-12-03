@@ -84,6 +84,7 @@ export interface SimulationSnapshot {
   timeS: number;
   vehicles: Vehicle[];
   completedTrips: number;
+  totalDelayS: number;
   collisions: number;
   redLightViolations: number;
 }
